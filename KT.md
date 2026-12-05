@@ -4,7 +4,7 @@
 Local M1 synthetic dealer-onboarding prototype. Competition deadline: not provided in workspace (unresolved). No voice, Gemini, cloud, ERP, billing, deployment, Bloom changes, real dealer data, or secrets.
 
 ## Architecture
-`index.html` is a browser UI using localStorage for confirmed retry state. `server.js` is a Node.js standard-library HTTP server with validation, versioned confirmation, atomic JSON persistence, request IDs, and idempotent keys. Tests use Node's built-in runner and a unique OS temp data directory via `VFE_DATA_DIR`.
+`index.html` is a responsive enterprise browser UI using `localStorage` for confirmed retry state, with workflow status indicators, dealer draft preview, conversation panel, and disabled microphone interface. `voice-adapter.js` defines the minimal provider-independent voice adapter interface (`createVoiceAdapter`, `VOICE_ADAPTER_STATES`) defaulting to `unavailable` without simulating AI. `server.js` is a Node.js standard-library HTTP server with validation, versioned confirmation, atomic JSON persistence, request IDs, idempotent keys, and `/voice-adapter.js` serving. Tests use Node's built-in runner and a unique OS temp data directory via `VFE_DATA_DIR`.
 
 Workspace: `E:\My Ai\VoiceFlow-Enterprise`; Git `main`, independent local repository. Local checkpoint commit created; Hack2skill eligibility clarification email has been sent and response is pending.
 
@@ -21,7 +21,7 @@ No production integration or hosted URL. Google eligibility, exact competition d
 Synthetic data only; no secrets/PII; local-only; preserve user data; one active writer; no deployment/push; never test against normal storage; never invent evidence.
 
 ## Milestones
-M1 accepted by automated reports and owner browser testing; checkpoint prepared in this session. M2 voice/Gemini pending. M3 public/demo artifacts pending. M4 owner receipt pending.
+M1 accepted by automated reports and owner browser testing; checkpoint prepared. M2 UI & Voice-Ready Foundation completed (enterprise UI, conversation panel, disabled mic interface, draft preview, workflow stepper, provider-independent `voice-adapter.js`); live voice/Gemini integration remains pending. M3 public/demo artifacts pending. M4 owner receipt pending.
 
 ## Next task
 Await Hack2skill eligibility clarification before any M2 design.

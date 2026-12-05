@@ -32,3 +32,8 @@ M1 is accepted. Voice, Gemini, cloud, deployment, and public demo work are not d
 ## Start and test
 Run `npm start`, open `http://127.0.0.1:5173`, then run `npm test`. Use synthetic values such as Sunrise Traders, Pune, and DEMO-GST-001.
 
+
+## M2 UI & Voice-Ready Foundation
+- Added a responsive enterprise layout in `index.html` with a 4-step workflow indicator (Draft, Review, Confirmed, Submitted), live Dealer Draft Preview, Conversation Panel, and a clearly disabled Microphone interface.
+- Added `voice-adapter.js` as a provider-independent interface that reports `unavailable` until a real voice provider is integrated (no fake AI).
+- Kept typed fallback, review, confirmation, idempotent retry, and New Request behavior intact.

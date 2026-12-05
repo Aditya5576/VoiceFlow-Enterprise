@@ -35,3 +35,8 @@ Competition deadline, Google eligibility, approved APIs/models, billing, and sub
 - Impact: reproducible local handover without external release activity.
 - Verification: focused safety scan, ignore rules, documentation review, and commit status.
 
+
+## M2 — UI & Voice-Ready Foundation
+- **What**: Upgraded `index.html` to a responsive enterprise layout with workflow stepper, conversation panel, disabled microphone UI, and dealer draft preview; added `voice-adapter.js` and `/voice-adapter.js` route in `server.js`.
+- **Why**: Prepare the frontend and adapter contract for future voice integration while keeping typed fallback, idempotent retry, and no-fake-AI rules intact.
+- **Impact**: Zero backend data-model changes; 9/9 focused tests pass in isolated temp storage.
