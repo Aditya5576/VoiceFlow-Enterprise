@@ -1,0 +1,1 @@
+{"name":"voiceflow-enterprise","private":true,"type":"module","scripts":{"start":"node server.js","test":"node test/core.test.js","dev":"node server.js"}}
