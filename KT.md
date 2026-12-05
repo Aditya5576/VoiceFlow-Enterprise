@@ -9,7 +9,7 @@ Local M1 synthetic dealer-onboarding prototype. Competition deadline: not provid
 Workspace: `E:\My Ai\VoiceFlow-Enterprise`; Git `main`, independent local repository. Local checkpoint commit created; Hack2skill eligibility clarification email has been sent and response is pending.
 
 ## Implemented and evidence
-Typed draft/readback, explicit confirmation, retry with the original key and payload, explicit New Request, reload persistence, concurrent duplicate protection, and query-parameter-safe routing. `npm test`: 8/8 passed after isolation fix. Live checks previously returned root/API `200` with `utm_source`.
+Typed draft/readback, explicit confirmation, retry with the original key and payload, explicit New Request, reload persistence, concurrent duplicate protection, query-parameter-safe routing, and real-time Gemini Live voice (`models/gemini-2.5-flash-native-audio-preview-12-2025` via `POST /api/voice/token`). `npm test`: 12/12 passed in isolated temp storage. Manual browser verification passed: Royal Traders, Bangalore, `DEMO-GST-007` submitted via voice with fresh request ID, confirmation v1, and stored count increasing from 6 to 7.
 
 ## Bugs and fixes
 Review previously generated a new UUID on each review; retry now persists and reuses confirmed state. Raw URL matching rejected query URLs; routing now uses `URL.pathname`. Tests previously deleted normal storage; tests now use unique temp storage and assert normal storage is unchanged.
@@ -21,7 +21,7 @@ No production integration or hosted URL. Google eligibility, exact competition d
 Synthetic data only; no secrets/PII; local-only; preserve user data; one active writer; no deployment/push; never test against normal storage; never invent evidence.
 
 ## Milestones
-M1 accepted by automated reports and owner browser testing; checkpoint prepared. M2 UI & Voice-Ready Foundation completed (enterprise UI, conversation panel, disabled mic interface, draft preview, workflow stepper, provider-independent `voice-adapter.js`); live voice/Gemini integration remains pending. M3 public/demo artifacts pending. M4 owner receipt pending.
+M1 accepted. M2A UI & Voice-Ready Foundation completed (`78b481f`). M2D Real Gemini Live Voice Integration completed using `models/gemini-2.5-flash-native-audio-preview-12-2025` via server-minted ephemeral tokens (`POST /api/voice/token`). Gemini Developer API eligibility remains unconfirmed; Gemini Enterprise is not claimed. M3 public/demo artifacts pending. M4 owner receipt pending.
 
 ## Next task
 Await Hack2skill eligibility clarification before any M2 design.

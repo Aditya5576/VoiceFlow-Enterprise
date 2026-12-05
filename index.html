@@ -287,14 +287,14 @@
         <section class="card">
           <h2>
             <span>Voice &amp; Conversation Interface</span>
-            <span class="badge badge-warn">Integration Pending</span>
+            <span id="voiceSectionBadge" class="badge">Gemini Live Ready</span>
           </h2>
           <div class="mic-box">
             <div>
-              <strong style="font-size:0.9rem;">Microphone Input</strong>
-              <div id="voiceReason" class="muted">Voice functionality is unavailable until integration is completed.</div>
+              <strong style="font-size:0.9rem;">Microphone Input (EN / HI / Hinglish)</strong>
+              <div id="voiceReason" class="muted">Click Start Voice to stream microphone audio via ephemeral token.</div>
             </div>
-            <button id="micBtn" type="button" disabled title="Voice unavailable until provider integration">Mic Unavailable</button>
+            <button id="micBtn" class="primary" type="button">Start Voice</button>
           </div>
           <div id="chatLog" class="chat-log" aria-live="polite"></div>
         </section>
@@ -326,15 +326,16 @@
   </main>
 
   <script type="module">
-    import { createVoiceAdapter } from './voice-adapter.js';
+    import { createVoiceAdapter, createGeminiLiveProvider, normalizeSpokenTaxId, VOICE_ADAPTER_STATES } from './voice-adapter.js';
 
     const STORAGE_KEY = 'vfe_confirmed_state_v1';
     const $ = (id) => document.getElementById(id);
 
-    const voiceAdapter = createVoiceAdapter();
+    const voiceAdapter = createVoiceAdapter(createGeminiLiveProvider());
     const voiceStatus = voiceAdapter.getStatus();
     $('voiceReason').textContent = voiceStatus.reason;
     $('voiceStatusBadge').textContent = `Voice: ${voiceStatus.state}`;
+    $('voiceStatusBadge').className = 'badge';
 
     let state = {
       draftVersion: 0,
@@ -359,7 +360,43 @@
       $('chatLog').scrollTop = $('chatLog').scrollHeight;
     }
 
-    addChatMessage('System', 'Voice AI is unavailable until provider integration is completed. Typed fallback is active.');
+    addChatMessage('System', 'Gemini Live voice ready (English, Hindi, Hinglish). Typed fallback is always active.');
+
+    let isListening = false;
+    voiceAdapter.onEvent((ev) => {
+      if (ev.type === 'status') {
+        $('voiceStatusBadge').textContent = `Voice: ${ev.state}`;
+        if (ev.error) {
+          $('voiceReason').textContent = ev.error;
+          addChatMessage('System', `Voice error: ${ev.error}`);
+        }
+        isListening = ev.state === VOICE_ADAPTER_STATES.LISTENING || ev.state === VOICE_ADAPTER_STATES.CONNECTING;
+        $('micBtn').textContent = isListening ? 'Stop Voice' : 'Start Voice';
+      } else if (ev.type === 'transcript') {
+        addChatMessage(ev.speaker, ev.text);
+      } else if (ev.type === 'draft' && ev.args) {
+        if (state.requestId) {
+          resetDraftState();
+        }
+        if (ev.args.dealerName) $('dealerName').value = ev.args.dealerName;
+        if (ev.args.city) $('city').value = ev.args.city;
+        if (ev.args.taxIdentifier) {
+          const normTax = normalizeSpokenTaxId(ev.args.taxIdentifier);
+          if (normTax) $('taxIdentifier').value = normTax;
+        }
+        invalidateDraftOnEdit();
+        updateUI();
+        addChatMessage('Workflow', 'Draft fields updated from voice. Please review and confirm.');
+      }
+    });
+
+    $('micBtn').onclick = async () => {
+      if (isListening) {
+        await voiceAdapter.stopListening();
+      } else {
+        await voiceAdapter.startListening();
+      }
+    };
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -444,11 +481,31 @@
       }
     }
 
+    function resetDraftState() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = {
+        draftVersion: 0,
+        confirmationVersion: 0,
+        confirmed: false,
+        key: '',
+        requestId: '',
+        dealerName: '',
+        city: '',
+        taxIdentifier: ''
+      };
+      $('dealerName').value = '';
+      $('city').value = '';
+      $('taxIdentifier').value = '';
+      $('statusBox').classList.add('hidden');
+    }
+
     function invalidateDraftOnEdit() {
-      if (state.confirmed) return;
-      if (state.draftVersion > 0) {
+      if (state.requestId) return;
+      if (state.draftVersion > 0 || state.confirmed) {
         state.draftVersion = 0;
         state.confirmationVersion = 0;
+        state.confirmed = false;
+        saveState();
         updateUI();
       }
     }
@@ -527,21 +584,7 @@
     $("retryBtn").onclick=submit;
 
     $('newBtn').onclick = () => {
-      localStorage.removeItem(STORAGE_KEY);
-      state = {
-        draftVersion: 0,
-        confirmationVersion: 0,
-        confirmed: false,
-        key: '',
-        requestId: '',
-        dealerName: '',
-        city: '',
-        taxIdentifier: ''
-      };
-      $('dealerName').value = '';
-      $('city').value = '';
-      $('taxIdentifier').value = '';
-      $('statusBox').classList.add('hidden');
+      resetDraftState();
       updateUI();
       addChatMessage('Workflow', 'Started a new dealer onboarding request.');
     };

@@ -40,3 +40,13 @@ Competition deadline, Google eligibility, approved APIs/models, billing, and sub
 - **What**: Upgraded `index.html` to a responsive enterprise layout with workflow stepper, conversation panel, disabled microphone UI, and dealer draft preview; added `voice-adapter.js` and `/voice-adapter.js` route in `server.js`.
 - **Why**: Prepare the frontend and adapter contract for future voice integration while keeping typed fallback, idempotent retry, and no-fake-AI rules intact.
 - **Impact**: Zero backend data-model changes; 9/9 focused tests pass in isolated temp storage.
+
+## M2D — Real Gemini Live Voice Integration
+- **What**: Added `POST /api/voice/token` in `server.js`, `createGeminiLiveProvider()` in `voice-adapter.js`, and live mic/transcript/draft wiring in `index.html` using `models/gemini-2.5-flash-native-audio-preview-12-2025`.
+- **Why**: Enable real-time multilingual (EN/HI/Hinglish) voice onboarding on the free-tier Gemini Developer API while keeping `GEMINI_API_KEY` server-side and preserving human confirmation.
+- **Impact**: Zero changes to mock ERP persistence or idempotency; all 6 stored requests preserved.
+
+## M2E — Voice Bug Fixes & Workflow Safety
+- **What**: Isolated submitted drafts (`resetDraftState()` when `state.requestId` is set), invalidated stale confirmations on edit, added `sanitizeTranscript()` to strip `<ctrlXX>` tokens, added `normalizeSpokenTaxId()` + stricter spoken-ID prompt, reduced `ScriptProcessorNode` buffer from `4096` to `1024` (~64ms), and fixed `test/core.test.js` Buffer byte comparison.
+- **Why**: Prevent stale tax IDs/request IDs from carrying into new voice intakes, remove internal model tokens from UI transcripts, and reduce mic buffering latency.
+- **Impact**: 12/12 tests pass in isolated temp storage; all 6 stored requests preserved.
