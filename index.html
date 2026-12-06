@@ -329,7 +329,33 @@
     import { createVoiceAdapter, createGeminiLiveProvider, normalizeSpokenTaxId, VOICE_ADAPTER_STATES } from './voice-adapter.js';
 
     const STORAGE_KEY = 'vfe_confirmed_state_v1';
+    const DEMO_SESSION_KEY = 'vfe_demo_session_v1';
     const $ = (id) => document.getElementById(id);
+    let publicDemoMode = false;
+    let demoSessionId = sessionStorage.getItem(DEMO_SESSION_KEY) || '';
+    if (!demoSessionId) {
+      demoSessionId = 'demo-' + crypto.randomUUID();
+      sessionStorage.setItem(DEMO_SESSION_KEY, demoSessionId);
+    }
+
+    async function initMode() {
+      try {
+        const m = await (await fetch('/api/mode')).json();
+        publicDemoMode = Boolean(m?.publicDemo);
+      } catch {}
+      if (publicDemoMode) {
+        $('voiceStatusBadge').textContent = 'Public Demo (No Voice AI)';
+        $('voiceStatusBadge').className = 'badge badge-warn';
+        $('voiceSectionBadge').textContent = 'Disabled in Public Demo';
+        $('voiceSectionBadge').className = 'badge badge-warn';
+        $('micBtn').disabled = true;
+        $('micBtn').textContent = 'Voice Disabled (Demo)';
+        $('voiceReason').textContent = 'Public Reviewer Demo Mode: isolated in-memory session storage only. No Gemini API calls or ERP writes.';
+        addChatMessage('System', 'Public Reviewer Demo Mode active (isolated session memory; Gemini Live & ERP writes disabled). Use typed fallback below.');
+      } else {
+        addChatMessage('System', 'Gemini Live voice ready (English, Hindi, Hinglish). Typed fallback is always active.');
+      }
+    }
 
     const voiceAdapter = createVoiceAdapter(createGeminiLiveProvider({
       getDraftSnapshot: () => ({
@@ -494,10 +520,12 @@
 
     async function refreshStored() {
       try {
-        const res = await fetch('/api/requests');
+        const endpoint = publicDemoMode ? '/api/demo/requests' : '/api/requests';
+        const headers = publicDemoMode ? { 'X-Demo-Session': demoSessionId } : {};
+        const res = await fetch(endpoint, { headers });
         if (!res.ok) return;
         const data = await res.json();
-        $('storedCountBadge').textContent = `Stored: ${data.count}`;
+        $('storedCountBadge').textContent = (publicDemoMode ? 'Demo Stored: ' : 'Stored: ') + data.count;
         $('storedCountText').textContent = String(data.count);
         const list = $('recentList');
         list.innerHTML = '';
@@ -579,9 +607,11 @@
       }
       updateUI();
       try {
-        const res = await fetch('/api/requests', {
+        const endpoint = publicDemoMode ? '/api/demo/requests' : '/api/requests';
+        const headers = { 'Content-Type': 'application/json', ...(publicDemoMode ? { 'X-Demo-Session': demoSessionId } : {}) };
+        const res = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({
             dealerName: state.dealerName,
             city: state.city,
@@ -622,7 +652,7 @@
 
     loadState();
     updateUI();
-    refreshStored();
+    initMode().then(refreshStored);
   </script>
 </body>
 </html>
