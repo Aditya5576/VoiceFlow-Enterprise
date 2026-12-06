@@ -3,7 +3,7 @@
   "description": "Multilingual (English, Hindi, Hinglish) synthetic dealer onboarding agent with strict draft validation, exact readback, separate authenticated human approval, and idempotent mock ERP persistence.",
   "version": "1.0.0",
   "protocolVersion": "0.3.0",
-  "url": "https://boats-articles-variation-potter.trycloudflare.com/a2a",
+  "url": "https://REPLACE_WITH_PUBLIC_HTTPS_URL/a2a",
   "preferredTransport": "JSONRPC",
   "capabilities": {
     "streaming": false,

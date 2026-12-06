@@ -19,3 +19,13 @@ coverage/
 dist/
 build/
 .DS_Store
+
+# Internal agent & development notes
+AGENTS.md
+AGENT_HANDOVER.md
+DECISION_LOG.md
+EXPLAINME.md
+KT.md
+MILESTONE_TRACKER.md
+PROJECT_KT.md
+TOKEN_SAVING_BRAIN.md
