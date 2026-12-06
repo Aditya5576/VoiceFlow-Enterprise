@@ -21,7 +21,7 @@ No production integration or hosted URL. Google eligibility, exact competition d
 Synthetic data only; no secrets/PII; local-only; preserve user data; one active writer; no deployment/push; never test against normal storage; never invent evidence.
 
 ## Milestones
-M1 accepted. M2A UI & Voice-Ready Foundation completed (`78b481f`). M2D Real Gemini Live Voice Integration completed using `models/gemini-2.5-flash-native-audio-preview-12-2025` via server-minted ephemeral tokens (`POST /api/voice/token`). Gemini Developer API eligibility remains unconfirmed; Gemini Enterprise is not claimed. M3 public/demo artifacts pending. M4 owner receipt pending.
+M1 accepted. M2A–M2K voice & workflow safety completed (`models/gemini-3.1-flash-live-preview`). M3A–M3J Gemini Enterprise A2A Integration, Cloudflare Quick Tunnel, Google-managed OAuth 2.0, and separate `/approve/:requestKey` human approval completed and verified live (`Royal Traders` persisted, stored count `9 -> 10`, matching `VFE-` ID in Gemini Enterprise and local UI; `npm test` 21/21 pass). M5 submission readiness prepared (`.env.example`, `README.md`, `SUBMISSION.md`). M4 owner receipt / public push pending.
 
 ## Next task
 Await Hack2skill eligibility clarification before any M2 design.

@@ -1,1 +1,11 @@
-Inspect targeted files first, reuse the Node standard library, run focused tests, and avoid broad scans or dependencies. Keep documentation compact. After meaningful changes update relevant documentation; KT.md is authoritative, EXPLAINME.md is the owner guide, and DECISION_LOG.md records what/why/impact decisions. Use unique temporary test storage, never normal application data; never delete application data without explicit approval or invent evidence.
+# TOKEN_SAVING_BRAIN v2
+- Read `TOKEN_SAVING_BRAIN.md` v2 at task start; confirm version (`v2`).
+- Reuse existing context and `KT.md` (authoritative).
+- Inspect only relevant files; reuse the Node standard library.
+- No broad scans, duplicate audits, or speculative fixes.
+- Minimal changes and focused tests using unique isolated temporary storage (`VFE_DATA_DIR`), never normal application data.
+- Low reasoning by default; escalate only when justified.
+- Compact prompts, logs, and reports.
+- Update only changed documentation sections (`KT.md` authoritative, `EXPLAINME.md` owner guide, `DECISION_LOG.md` what/why/impact).
+- Preserve security, application data (never delete without explicit owner approval), and ₹0 spending.
+- Stop when blocked; request exact missing evidence. Never invent evidence.

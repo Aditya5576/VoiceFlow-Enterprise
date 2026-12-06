@@ -331,7 +331,15 @@
     const STORAGE_KEY = 'vfe_confirmed_state_v1';
     const $ = (id) => document.getElementById(id);
 
-    const voiceAdapter = createVoiceAdapter(createGeminiLiveProvider());
+    const voiceAdapter = createVoiceAdapter(createGeminiLiveProvider({
+      getDraftSnapshot: () => ({
+        dealerName: $('dealerName').value.trim(),
+        city: $('city').value.trim(),
+        taxIdentifier: $('taxIdentifier').value.trim().toUpperCase(),
+        confirmed: state.confirmed,
+        submitted: Boolean(state.requestId)
+      })
+    }));
     const voiceStatus = voiceAdapter.getStatus();
     $('voiceReason').textContent = voiceStatus.reason;
     $('voiceStatusBadge').textContent = `Voice: ${voiceStatus.state}`;
@@ -348,7 +356,16 @@
       taxIdentifier: ''
     };
 
-    function addChatMessage(sender, text) {
+    let activeBubble = null;
+    let activeSpeaker = '';
+
+    function addChatMessage(sender, text, stream = false) {
+      if (stream && activeBubble && activeSpeaker === sender) {
+        const body = activeBubble.querySelector('span');
+        body.textContent += text;
+        $('chatLog').scrollTop = $('chatLog').scrollHeight;
+        return;
+      }
       const el = document.createElement('div');
       el.className = 'chat-msg';
       const strong = document.createElement('strong');
@@ -358,6 +375,8 @@
       el.append(strong, body);
       $('chatLog').appendChild(el);
       $('chatLog').scrollTop = $('chatLog').scrollHeight;
+      activeBubble = stream ? el : null;
+      activeSpeaker = stream ? sender : '';
     }
 
     addChatMessage('System', 'Gemini Live voice ready (English, Hindi, Hinglish). Typed fallback is always active.');
@@ -372,8 +391,20 @@
         }
         isListening = ev.state === VOICE_ADAPTER_STATES.LISTENING || ev.state === VOICE_ADAPTER_STATES.CONNECTING;
         $('micBtn').textContent = isListening ? 'Stop Voice' : 'Start Voice';
+      } else if (ev.type === 'diagnostic') {
+        if (ev.event === 'setupComplete') {
+          $('voiceReason').textContent = `Connected (${ev.setupLatencyMs} ms). Listening with AEC & continuous VAD.`;
+        } else if (ev.event === 'turnComplete') {
+          activeBubble = null;
+          activeSpeaker = '';
+          $('voiceReason').textContent = `Listening (turns: ${ev.turnsCompleted}, firstAudio: ${ev.firstAudioLatencyMs}ms, tool: ${ev.lastToolExecMs}ms, queue: ${ev.lastQueueDelayMs}ms, underruns: ${ev.underruns}).`;
+        } else if (ev.event === 'interrupted') {
+          activeBubble = null;
+          activeSpeaker = '';
+          $('voiceReason').textContent = `Interrupted (barge-in #${ev.interruptions}). Listening...`;
+        }
       } else if (ev.type === 'transcript') {
-        addChatMessage(ev.speaker, ev.text);
+        addChatMessage(ev.speaker, ev.text, true);
       } else if (ev.type === 'draft' && ev.args) {
         if (state.requestId) {
           resetDraftState();
